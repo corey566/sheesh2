@@ -97,16 +97,16 @@
         <a href="index.php" class="sidebar-brand">SKILLPRO</a>
         <ul class="nav-sidebar">
             <?php if ($_SESSION['role'] === 'admin'): ?>
-                <li><a href="admin-dashboard.php"><i class="fas fa-chart-line"></i> Overview</a></li>
-                <li><a href="admin-courses.php"><i class="fas fa-book"></i> Courses</a></li>
-                <li><a href="admin-users.php"><i class="fas fa-users"></i> Users</a></li>
-                <li><a href="admin-enrollments.php"><i class="fas fa-user-graduate"></i> Enrollments</a></li>
+                <li><a href="admin-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-chart-line"></i> Overview</a></li>
+                <li><a href="admin-courses.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-courses.php' ? 'active' : ''; ?>"><i class="fas fa-book"></i> Courses</a></li>
+                <li><a href="admin-users.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-users.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="admin-enrollments.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-enrollments.php' ? 'active' : ''; ?>"><i class="fas fa-user-graduate"></i> Enrollments</a></li>
             <?php elseif ($_SESSION['role'] === 'instructor'): ?>
-                <li><a href="instructor-dashboard.php"><i class="fas fa-chalkboard-teacher"></i> My Courses</a></li>
-                <li><a href="instructor-students.php"><i class="fas fa-users"></i> My Students</a></li>
+                <li><a href="instructor-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'instructor-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-chalkboard-teacher"></i> My Courses</a></li>
+                <li><a href="admin-courses.php?action=add"><i class="fas fa-plus-circle"></i> Create Course</a></li>
             <?php else: ?>
-                <li><a href="student-dashboard.php"><i class="fas fa-th-large"></i> My Learning</a></li>
-                <li><a href="courses.php"><i class="fas fa-search"></i> Browse</a></li>
+                <li><a href="student-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'student-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-th-large"></i> My Learning</a></li>
+                <li><a href="courses.php"><i class="fas fa-search"></i> Browse Courses</a></li>
             <?php endif; ?>
             <li class="mt-5"><hr style="border-color: rgba(255,255,255,0.1)"></li>
             <li><a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
