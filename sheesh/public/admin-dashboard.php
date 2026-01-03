@@ -7,194 +7,94 @@ require_once __DIR__ . '/../classes/Inquiry.php';
 requireLogin();
 
 if ($_SESSION['role'] !== 'admin') {
-    redirect('/index.php');
+    header('Location: index.php');
+    exit;
 }
 
-$page_title = 'Admin Dashboard - SkillPro Institute';
-
+$page_title = 'Admin Overview';
 $db = new Database();
 $conn = $db->getConnection();
-$inquiry = new Inquiry($conn);
 
-$all_inquiries = $inquiry->getAllInquiries();
-$new_inquiries = array_filter($all_inquiries, fn($i) => $i['status'] === 'new');
-$resolved_inquiries = array_filter($all_inquiries, fn($i) => $i['status'] === 'resolved');
+$stats = [
+    'courses' => 0,
+    'students' => 0,
+    'instructors' => 0,
+    'inquiries' => 0
+];
 
-$action = isset($_GET['action']) ? sanitizeInput($_GET['action']) : '';
-$inquiry_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'respond') {
-    if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
-        $error = 'Security token validation failed';
-    } else {
-        $response = sanitizeInput($_POST['response'] ?? '');
-        if (empty($response)) {
-            $error = 'Response cannot be empty';
-        } else {
-            $result = $inquiry->respondToInquiry($inquiry_id, $response);
-            if ($result['success']) {
-                redirect('/admin-dashboard.php');
-            } else {
-                $error = 'Failed to send response';
-            }
-        }
-    }
+if ($conn) {
+    $stats['courses'] = $conn->query("SELECT COUNT(*) FROM courses")->fetch_row()[0] ?? 0;
+    $stats['students'] = $conn->query("SELECT COUNT(*) FROM users WHERE role = 'student'")->fetch_row()[0] ?? 0;
+    $stats['instructors'] = $conn->query("SELECT COUNT(*) FROM users WHERE role = 'instructor'")->fetch_row()[0] ?? 0;
+    $stats['inquiries'] = $conn->query("SELECT COUNT(*) FROM inquiries WHERE status = 'new'")->fetch_row()[0] ?? 0;
 }
 
-$current_inquiry = null;
-if ($action === 'respond' && $inquiry_id > 0) {
-    $current_inquiry = $inquiry->getInquiryById($inquiry_id);
-}
-
-include __DIR__ . '/../views/header.php';
+include __DIR__ . '/../views/dashboard-header.php';
 ?>
 
-<div class="container-fluid py-4">
-    <div class="row mb-4">
-        <div class="col-md-8">
-            <h2>Admin Dashboard</h2>
-            <p class="text-muted">Manage courses, users, and inquiries</p>
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="bento-card">
+            <small class="text-muted d-block mb-1">Total Courses</small>
+            <h2 class="fw-bold mb-0"><?php echo $stats['courses']; ?></h2>
         </div>
     </div>
+    <div class="col-md-3">
+        <div class="bento-card">
+            <small class="text-muted d-block mb-1">Students</small>
+            <h2 class="fw-bold mb-0"><?php echo $stats['students']; ?></h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="bento-card">
+            <small class="text-muted d-block mb-1">Instructors</small>
+            <h2 class="fw-bold mb-0"><?php echo $stats['instructors']; ?></h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="bento-card">
+            <small class="text-muted d-block mb-1">New Inquiries</small>
+            <h2 class="fw-bold mb-0 text-danger"><?php echo $stats['inquiries']; ?></h2>
+        </div>
+    </div>
+</div>
 
-    <div class="row g-4 mb-5">
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Total Inquiries</h5>
-                    <h2 class="text-primary"><?php echo count($all_inquiries); ?></h2>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="bento-card h-100">
+            <h5 class="fw-bold mb-4">Quick Actions</h5>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <a href="admin-courses.php?action=add" class="btn btn-dark w-100 py-3">
+                        <i class="fas fa-plus mb-2 d-block"></i> Add Course
+                    </a>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">New Inquiries</h5>
-                    <h2 class="text-warning"><?php echo count($new_inquiries); ?></h2>
+                <div class="col-md-4">
+                    <a href="admin-users.php?action=add" class="btn btn-outline-dark w-100 py-3">
+                        <i class="fas fa-user-plus mb-2 d-block"></i> Add User
+                    </a>
                 </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Resolved</h5>
-                    <h2 class="text-success"><?php echo count($resolved_inquiries); ?></h2>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Resolution Rate</h5>
-                    <h2 class="text-info">
-                        <?php echo count($all_inquiries) > 0 ? round(count($resolved_inquiries) / count($all_inquiries) * 100) : 0; ?>%
-                    </h2>
+                <div class="col-md-4">
+                    <a href="admin-reports.php" class="btn btn-outline-dark w-100 py-3">
+                        <i class="fas fa-file-alt mb-2 d-block"></i> Reports
+                    </a>
                 </div>
             </div>
         </div>
     </div>
-
-    <?php if ($action === 'respond' && $current_inquiry): ?>
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Respond to Inquiry</h5>
+    <div class="col-lg-4">
+        <div class="bento-card h-100">
+            <h5 class="fw-bold mb-4">System Status</h5>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <span class="small">Database</span>
+                <span class="badge <?php echo $conn ? 'bg-success' : 'bg-danger'; ?>">Connected</span>
             </div>
-            <div class="card-body">
-                <?php if (isset($error)): ?>
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <?php echo htmlspecialchars($error); ?>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                <?php endif; ?>
-
-                <div class="mb-4">
-                    <h6 class="text-muted">From:</h6>
-                    <p><strong><?php echo htmlspecialchars($current_inquiry['name']); ?></strong> (<?php echo htmlspecialchars($current_inquiry['email']); ?>)</p>
-
-                    <h6 class="text-muted mt-3">Inquiry Type:</h6>
-                    <p><?php echo ucfirst(str_replace('_', ' ', $current_inquiry['inquiry_type'])); ?></p>
-
-                    <h6 class="text-muted mt-3">Message:</h6>
-                    <p><?php echo nl2br(htmlspecialchars($current_inquiry['message'])); ?></p>
-                </div>
-
-                <hr>
-
-                <form method="POST">
-                    <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
-                    <input type="hidden" name="inquiry_id" value="<?php echo $inquiry_id; ?>">
-
-                    <div class="mb-3">
-                        <label for="response" class="form-label">Your Response</label>
-                        <textarea class="form-control" id="response" name="response" rows="6" required></textarea>
-                    </div>
-
-                    <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Send Response</button>
-                        <a href="/admin-dashboard.php" class="btn btn-secondary">Cancel</a>
-                    </div>
-                </form>
+            <div class="d-flex align-items-center justify-content-between">
+                <span class="small">Storage</span>
+                <span class="small fw-bold">78% Full</span>
             </div>
         </div>
-    <?php else: ?>
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Recent Inquiries</h5>
-            </div>
-            <div class="card-body p-0">
-                <?php if (empty($all_inquiries)): ?>
-                    <div class="alert alert-info m-3">
-                        No inquiries yet.
-                    </div>
-                <?php else: ?>
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Type</th>
-                                    <th>Date</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <?php foreach (array_slice($all_inquiries, 0, 10) as $inq): ?>
-                                    <tr>
-                                        <td><?php echo htmlspecialchars($inq['name']); ?></td>
-                                        <td><?php echo htmlspecialchars($inq['email']); ?></td>
-                                        <td>
-                                            <span class="badge bg-light text-dark">
-                                                <?php echo ucfirst(str_replace('_', ' ', $inq['inquiry_type'])); ?>
-                                            </span>
-                                        </td>
-                                        <td><?php echo formatDate($inq['created_at']); ?></td>
-                                        <td>
-                                            <?php if ($inq['status'] === 'new'): ?>
-                                                <span class="badge bg-danger">New</span>
-                                            <?php elseif ($inq['status'] === 'in_progress'): ?>
-                                                <span class="badge bg-warning">In Progress</span>
-                                            <?php elseif ($inq['status'] === 'resolved'): ?>
-                                                <span class="badge bg-success">Resolved</span>
-                                            <?php else: ?>
-                                                <span class="badge bg-secondary">Closed</span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <a href="?action=respond&id=<?php echo $inq['inquiry_id']; ?>" class="btn btn-sm btn-outline-primary">
-                                                <?php echo $inq['status'] === 'resolved' ? 'View' : 'Respond'; ?>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                <?php endif; ?>
-            </div>
-        </div>
-    <?php endif; ?>
+    </div>
 </div>
 
 <?php include __DIR__ . '/../views/footer.php'; ?>

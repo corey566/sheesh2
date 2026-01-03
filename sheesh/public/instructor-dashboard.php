@@ -6,160 +6,63 @@ require_once __DIR__ . '/../config/Database.php';
 requireLogin();
 
 if ($_SESSION['role'] !== 'instructor') {
-    redirect('/index.php');
+    header('Location: index.php');
+    exit;
 }
 
-$page_title = 'Instructor Dashboard - SkillPro Institute';
-
+$page_title = 'Instructor Portal';
 $db = new Database();
 $conn = $db->getConnection();
 
-$instructor_query = "SELECT i.*, u.username, u.email FROM instructors i
-                    JOIN users u ON i.user_id = u.user_id
-                    WHERE u.user_id = ?";
-$stmt = $conn->prepare($instructor_query);
-$stmt->bind_param('i', $_SESSION['user_id']);
-$stmt->execute();
-$instructor = $stmt->get_result()->fetch_assoc();
+$courses = [];
+if ($conn) {
+    // Basic query for display
+    $q = $conn->prepare("SELECT c.*, cat.name as category_name FROM courses c LEFT JOIN categories cat ON c.category_id = cat.category_id WHERE c.instructor_id = (SELECT instructor_id FROM instructors WHERE user_id = ?)");
+    if ($q) {
+        $q->bind_param('i', $_SESSION['user_id']);
+        $q->execute();
+        $courses = $q->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+}
 
-$courses_query = "SELECT c.*, cat.name as category_name,
-                        COUNT(DISTINCT e.enrollment_id) as total_students
-                 FROM courses c
-                 LEFT JOIN categories cat ON c.category_id = cat.category_id
-                 LEFT JOIN enrollments e ON c.course_id = e.course_id
-                 WHERE c.instructor_id = ?
-                 GROUP BY c.course_id
-                 ORDER BY c.created_at DESC";
-$courses_stmt = $conn->prepare($courses_query);
-$courses_stmt->bind_param('i', $instructor['instructor_id']);
-$courses_stmt->execute();
-$courses = $courses_stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-
-include __DIR__ . '/../views/header.php';
+include __DIR__ . '/../views/dashboard-header.php';
 ?>
 
-<div class="container py-5">
-    <div class="row mb-4">
-        <div class="col-lg-8">
-            <h2>Instructor Dashboard</h2>
-            <p class="text-muted">Manage your courses and students</p>
-        </div>
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <div>
+        <h2 class="fw-bold">My Courses</h2>
+        <p class="text-muted small">Manage your active and drafted courses.</p>
     </div>
+    <a href="admin-courses.php?action=add" class="btn btn-dark">Create New Course</a>
+</div>
 
-    <div class="row g-4 mb-5">
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Total Courses</h5>
-                    <h2 class="text-primary"><?php echo count($courses); ?></h2>
-                </div>
+<div class="row g-4">
+    <?php if (empty($courses)): ?>
+        <div class="col-12">
+            <div class="bento-card text-center py-5">
+                <p class="text-muted">You haven't created any courses yet.</p>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Total Students</h5>
-                    <h2 class="text-success">
-                        <?php echo array_sum(array_column($courses, 'total_students')); ?>
-                    </h2>
+    <?php else: ?>
+        <?php foreach ($courses as $c): ?>
+            <div class="col-md-6">
+                <div class="bento-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-light text-dark"><?php echo htmlspecialchars($c['category_name']); ?></span>
+                        <span class="small fw-bold <?php echo $c['status'] == 'published' ? 'text-success' : 'text-warning'; ?>">
+                            <?php echo ucfirst($c['status']); ?>
+                        </span>
+                    </div>
+                    <h4 class="fw-bold mb-2"><?php echo htmlspecialchars($c['title']); ?></h4>
+                    <p class="text-muted small mb-4"><?php echo substr(htmlspecialchars($c['description']), 0, 80); ?>...</p>
+                    <div class="d-flex gap-2">
+                        <a href="course-detail.php?id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-outline-dark">View</a>
+                        <a href="admin-courses.php?action=edit&id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-dark">Edit</a>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Published Courses</h5>
-                    <h2 class="text-info">
-                        <?php echo count(array_filter($courses, fn($c) => $c['status'] === 'published')); ?>
-                    </h2>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card shadow-sm text-center">
-                <div class="card-body">
-                    <h5 class="card-title">Hourly Rate</h5>
-                    <h2 class="text-warning"><?php echo formatPrice($instructor['hourly_rate'] ?? 0); ?></h2>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Your Courses</h5>
-        </div>
-        <div class="card-body p-0">
-            <?php if (empty($courses)): ?>
-                <div class="alert alert-info m-3">
-                    You haven't created any courses yet.
-                </div>
-            <?php else: ?>
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Course Title</th>
-                                <th>Category</th>
-                                <th>Students</th>
-                                <th>Status</th>
-                                <th>Created</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($courses as $course): ?>
-                                <tr>
-                                    <td><?php echo htmlspecialchars($course['title']); ?></td>
-                                    <td>
-                                        <span class="badge bg-light text-dark">
-                                            <?php echo htmlspecialchars($course['category_name']); ?>
-                                        </span>
-                                    </td>
-                                    <td><?php echo $course['total_students']; ?></td>
-                                    <td>
-                                        <?php if ($course['status'] === 'published'): ?>
-                                            <span class="badge bg-success">Published</span>
-                                        <?php elseif ($course['status'] === 'draft'): ?>
-                                            <span class="badge bg-warning">Draft</span>
-                                        <?php else: ?>
-                                            <span class="badge bg-secondary">Archived</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td><?php echo formatDate($course['created_at']); ?></td>
-                                    <td>
-                                        <a href="/course-detail.php?id=<?php echo $course['course_id']; ?>" class="btn btn-sm btn-outline-primary">
-                                            View
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endif; ?>
-        </div>
-    </div>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Instructor Information</h5>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <p><strong>Name:</strong> <?php echo htmlspecialchars($_SESSION['username']); ?></p>
-                    <p><strong>Email:</strong> <?php echo htmlspecialchars($_SESSION['email']); ?></p>
-                    <p><strong>Credentials:</strong> <?php echo htmlspecialchars($instructor['credentials'] ?? 'Not provided'); ?></p>
-                </div>
-                <div class="col-md-6">
-                    <p><strong>Expertise:</strong> <?php echo htmlspecialchars($instructor['expertise'] ?? 'Not provided'); ?></p>
-                    <p><strong>Hourly Rate:</strong> <?php echo formatPrice($instructor['hourly_rate'] ?? 0); ?></p>
-                    <p><strong>Verified:</strong> <?php echo $instructor['verified'] ? 'Yes' : 'No'; ?></p>
-                </div>
-            </div>
-        </div>
-    </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
 </div>
 
 <?php include __DIR__ . '/../views/footer.php'; ?>
