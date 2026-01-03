@@ -20,13 +20,13 @@
                 <li class="nav-item"><a class="nav-link" href="index.php">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="courses.php">Courses</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.php">Contact</a></li>
-                <?php if (isLoggedIn()): ?>
+                <?php if (function_exists('isLoggedIn') && isLoggedIn()): ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            <?php echo htmlspecialchars($_SESSION['username']); ?>
+                            <?php echo htmlspecialchars($_SESSION['username'] ?? 'User'); ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="<?php echo $_SESSION['role']; ?>-dashboard.php">Dashboard</a></li>
+                            <li><a class="dropdown-item" href="<?php echo htmlspecialchars($_SESSION['role'] ?? 'student'); ?>-dashboard.php">Dashboard</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="logout.php">Logout</a></li>
                         </ul>

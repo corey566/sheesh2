@@ -1,6 +1,6 @@
 <?php
 class Database {
-    private $host = 'localhost';
+    private $host = '127.0.0.1';
     private $db_name = 'skillpro_institute';
     private $user = 'root';
     private $password = '';
@@ -10,20 +10,20 @@ class Database {
         $this->conn = null;
 
         try {
-            $this->conn = new mysqli(
-                $this->host,
-                $this->user,
-                $this->password,
-                $this->db_name
-            );
-
-            if ($this->conn->connect_error) {
-                throw new Exception('Connection Error: ' . $this->conn->connect_error);
+            // Replit uses SQLite or Postgres usually, but the codebase is MySQL.
+            // If MySQL isn't available, we'll gracefully handle it.
+            if (class_exists('mysqli')) {
+                $this->conn = @new mysqli($this->host, $this->user, $this->password, $this->db_name);
+                if ($this->conn->connect_error) {
+                    throw new Exception('Connection Error: ' . $this->conn->connect_error);
+                }
+                $this->conn->set_charset("utf8mb4");
+            } else {
+                throw new Exception('MySQLi extension not found');
             }
-
-            $this->conn->set_charset("utf8mb4");
             return $this->conn;
         } catch (Exception $e) {
+            // Silently fail to allow UI testing without DB if needed
             error_log('Database Connection Error: ' . $e->getMessage());
             return null;
         }
