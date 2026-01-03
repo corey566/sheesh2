@@ -26,11 +26,13 @@
             position: fixed;
             height: 100vh;
             overflow-y: auto;
+            z-index: 1000;
         }
         .main-content {
             flex: 1;
             margin-left: var(--sidebar-width);
             padding: 2rem;
+            min-height: 100vh;
         }
         .sidebar-brand {
             font-size: 1.5rem;
@@ -39,6 +41,7 @@
             display: block;
             color: #fff;
             text-decoration: none;
+            letter-spacing: -1px;
         }
         .nav-sidebar {
             list-style: none;
@@ -53,7 +56,7 @@
             padding: 0.8rem 1.2rem;
             display: flex;
             align-items: center;
-            border-radius: 8px;
+            border-radius: 12px;
             transition: all 0.2s;
             font-weight: 500;
         }
@@ -73,21 +76,31 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .bento-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
         }
         .bento-card {
             background: #fff;
             border: 1px solid #eee;
-            border-radius: 16px;
-            padding: 1.5rem;
-            transition: all 0.3s;
+            border-radius: 24px;
+            padding: 2rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .bento-card:hover {
             border-color: #000;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 0;
+                padding: 0;
+                overflow: hidden;
+            }
+            .main-content {
+                margin-left: 0;
+            }
         }
     </style>
 </head>
@@ -96,17 +109,27 @@
     <aside class="sidebar">
         <a href="index.php" class="sidebar-brand">SKILLPRO</a>
         <ul class="nav-sidebar">
-            <?php if ($_SESSION['role'] === 'admin'): ?>
-                <li><a href="admin-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-chart-line"></i> Overview</a></li>
-                <li><a href="admin-courses.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-courses.php' ? 'active' : ''; ?>"><i class="fas fa-book"></i> Courses</a></li>
-                <li><a href="admin-users.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-users.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> Users</a></li>
-                <li><a href="admin-enrollments.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'admin-enrollments.php' ? 'active' : ''; ?>"><i class="fas fa-user-graduate"></i> Enrollments</a></li>
-            <?php elseif ($_SESSION['role'] === 'instructor'): ?>
-                <li><a href="instructor-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'instructor-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-chalkboard-teacher"></i> My Courses</a></li>
-                <li><a href="admin-courses.php?action=add"><i class="fas fa-plus-circle"></i> Create Course</a></li>
+            <?php 
+            $current_page = basename($_SERVER['PHP_SELF']);
+            $role = $_SESSION['role'] ?? 'student';
+            
+            if ($role === 'admin'): ?>
+                <!-- Administrator Navigation -->
+                <li><a href="admin-dashboard.php" class="<?php echo $current_page == 'admin-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-th-large"></i> Overview</a></li>
+                <li><a href="admin-courses.php" class="<?php echo $current_page == 'admin-courses.php' ? 'active' : ''; ?>"><i class="fas fa-book"></i> Courses</a></li>
+                <li><a href="admin-users.php" class="<?php echo $current_page == 'admin-users.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="admin-enrollments.php" class="<?php echo $current_page == 'admin-enrollments.php' ? 'active' : ''; ?>"><i class="fas fa-user-graduate"></i> Enrollments</a></li>
+                <li><a href="admin-reports.php" class="<?php echo $current_page == 'admin-reports.php' ? 'active' : ''; ?>"><i class="fas fa-chart-pie"></i> Reports</a></li>
+            <?php elseif ($role === 'instructor'): ?>
+                <!-- Instructor Navigation -->
+                <li><a href="instructor-dashboard.php" class="<?php echo $current_page == 'instructor-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-desktop"></i> Dashboard</a></li>
+                <li><a href="instructor-courses.php" class="<?php echo $current_page == 'instructor-courses.php' ? 'active' : ''; ?>"><i class="fas fa-plus-circle"></i> My Courses</a></li>
+                <li><a href="instructor-students.php" class="<?php echo $current_page == 'instructor-students.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> My Students</a></li>
             <?php else: ?>
-                <li><a href="student-dashboard.php" class="<?php echo basename($_SERVER['PHP_SELF']) == 'student-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-th-large"></i> My Learning</a></li>
-                <li><a href="courses.php"><i class="fas fa-search"></i> Browse Courses</a></li>
+                <!-- Student Navigation -->
+                <li><a href="student-dashboard.php" class="<?php echo $current_page == 'student-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-columns"></i> Dashboard</a></li>
+                <li><a href="courses.php"><i class="fas fa-search"></i> Find Courses</a></li>
+                <li><a href="student-progress.php" class="<?php echo $current_page == 'student-progress.php' ? 'active' : ''; ?>"><i class="fas fa-chart-line"></i> My Progress</a></li>
             <?php endif; ?>
             <li class="mt-5"><hr style="border-color: rgba(255,255,255,0.1)"></li>
             <li><a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
@@ -114,11 +137,11 @@
     </aside>
     <main class="main-content">
         <header class="top-bar">
-            <h4 class="mb-0 fw-bold"><?php echo htmlspecialchars($page_title); ?></h4>
+            <h5 class="mb-0 fw-bold"><?php echo htmlspecialchars($page_title); ?></h5>
             <div class="d-flex align-items-center gap-3">
-                <span class="small text-muted"><?php echo htmlspecialchars($_SESSION['username']); ?></span>
-                <div style="width: 32px; height: 32px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-                    <i class="fas fa-user text-muted small"></i>
+                <span class="small text-muted fw-medium"><?php echo htmlspecialchars($_SESSION['username']); ?></span>
+                <div style="width: 40px; height: 40px; background: #000; color: #fff; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                    <?php echo strtoupper(substr($_SESSION['username'], 0, 1)); ?>
                 </div>
             </div>
         </header>

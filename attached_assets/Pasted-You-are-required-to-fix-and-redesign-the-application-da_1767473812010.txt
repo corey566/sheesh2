@@ -1,0 +1,81 @@
+You are required to fix and redesign the application dashboard system with a fully functional, modern, and professional user interface. The current system has broken links, incorrect navigation loading, missing dashboard menus, and incomplete UI components, all of which must be resolved.
+
+Core Issues to Fix
+
+Dashboard links are missing or non-functional across all user roles.
+
+Users are incorrectly seeing front-end home navigation instead of dashboard navigation.
+
+No role-based navigation system exists.
+
+UI components are incomplete, poorly styled, or missing visuals.
+
+The front end does not match the provided design reference images.
+
+Required Role-Based Dashboard System
+
+Create separate, dynamic dashboard navigation menus for:
+
+Administrator
+
+Instructor
+
+Student
+
+Each role must load its own navigation menu, layout, and permissions immediately after login.
+
+Administrator Dashboard Requirements
+
+The administrator must have full system control, including:
+
+Create, edit, delete, and manage multiple courses
+
+Manage students, instructors, and enrollments
+
+View and control all CRUD operations across the platform
+
+Manage platform settings, categories, permissions, and content
+
+Access analytics, reports, and system activity
+
+Ensure all administrative tasks are fully functional and visible
+
+Instructor Dashboard Requirements
+
+Create and manage assigned courses
+
+Upload content, assignments, and resources
+
+View enrolled students
+
+Track progress and submissions
+
+Student Dashboard Requirements
+
+View enrolled courses
+
+Access lessons, assignments, and progress tracking
+
+Clean, distraction-free learning interface
+
+UI / UX Design Requirements
+
+Exactly replicate the provided design images (no assumptions or placeholders)
+
+Use a Bento-style layout with modern spacing and hierarchy
+
+UI inspiration should align with:
+
+Assignment-style dashboards
+
+Magic UI
+
+Modern SaaS admin panels
+
+Implement modern CSS and JavaScript
+
+Fully responsive (desktop, tablet, mobile)
+
+Use proper images, icons, and visual hierarchy
+
+Smooth interactions, transitions, and hover stat
