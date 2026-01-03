@@ -8,6 +8,8 @@ class Course {
     }
 
     public function getAllPublished($page = 1, $limit = 12) {
+        if (!$this->conn) return [];
+        
         try {
             $offset = ($page - 1) * $limit;
             $query = "SELECT c.*, cat.name as category_name, u.username as instructor_name
@@ -21,6 +23,8 @@ class Course {
                      LIMIT ? OFFSET ?";
 
             $stmt = $this->conn->prepare($query);
+            if (!$stmt) return [];
+            
             $stmt->bind_param('ii', $limit, $offset);
             $stmt->execute();
 
@@ -32,9 +36,11 @@ class Course {
     }
 
     public function getTotalCount() {
+        if (!$this->conn) return 0;
         try {
             $query = "SELECT COUNT(*) as total FROM {$this->table} WHERE status = 'published'";
             $result = $this->conn->query($query);
+            if (!$result) return 0;
             $row = $result->fetch_assoc();
             return $row['total'];
         } catch (Exception $e) {
@@ -45,6 +51,7 @@ class Course {
 
     public function searchAndFilter($search = '', $category_id = null, $price_min = 0,
                                    $price_max = 5000, $duration = null, $location_type = null) {
+        if (!$this->conn) return [];
         try {
             $query = "SELECT c.*, cat.name as category_name
                      FROM {$this->table} c
@@ -52,9 +59,7 @@ class Course {
                      WHERE c.status = 'published'";
 
             if (!empty($search)) {
-                $search = '%' . $search . '%';
-                $query .= " AND (MATCH(c.title, c.description) AGAINST(? IN BOOLEAN MODE)
-                           OR c.title LIKE ?)";
+                $query .= " AND (c.title LIKE ? OR c.description LIKE ?)";
             }
 
             if (!empty($category_id)) {
@@ -63,16 +68,6 @@ class Course {
 
             $query .= " AND c.fee BETWEEN ? AND ?";
 
-            if (!empty($duration)) {
-                if ($duration == '1-4-weeks') {
-                    $query .= " AND c.duration_hours BETWEEN 20 AND 80";
-                } elseif ($duration == '1-3-months') {
-                    $query .= " AND c.duration_hours BETWEEN 81 AND 240";
-                } elseif ($duration == '3plus-months') {
-                    $query .= " AND c.duration_hours > 240";
-                }
-            }
-
             if (!empty($location_type)) {
                 $query .= " AND c.location_type = ?";
             }
@@ -80,35 +75,32 @@ class Course {
             $query .= " ORDER BY c.created_at DESC LIMIT 100";
 
             $stmt = $this->conn->prepare($query);
+            if (!$stmt) return [];
 
             $params = [];
             $types = '';
 
             if (!empty($search)) {
-                $search_param = '%' . ltrim($search, '%');
-                $params[] = &$search_param;
-                $params[] = &$search;
+                $s = '%' . $search . '%';
+                $params[] = $s; $params[] = $s;
                 $types .= 'ss';
             }
 
             if (!empty($category_id)) {
-                $params[] = &$category_id;
+                $params[] = $category_id;
                 $types .= 'i';
             }
 
-            $params[] = &$price_min;
-            $params[] = &$price_max;
+            $params[] = $price_min;
+            $params[] = $price_max;
             $types .= 'dd';
 
             if (!empty($location_type)) {
-                $params[] = &$location_type;
+                $params[] = $location_type;
                 $types .= 's';
             }
 
-            if (!empty($params)) {
-                $stmt->bind_param($types, ...$params);
-            }
-
+            $stmt->bind_param($types, ...$params);
             $stmt->execute();
             return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         } catch (Exception $e) {
@@ -118,6 +110,7 @@ class Course {
     }
 
     public function getCourseById($course_id) {
+        if (!$this->conn) return null;
         try {
             $query = "SELECT c.*, cat.name as category_name,
                              u.username as instructor_name, i.bio, i.credentials, i.expertise
@@ -128,6 +121,7 @@ class Course {
                      WHERE c.course_id = ? AND c.status = 'published'";
 
             $stmt = $this->conn->prepare($query);
+            if (!$stmt) return null;
             $stmt->bind_param('i', $course_id);
             $stmt->execute();
 
@@ -139,9 +133,11 @@ class Course {
     }
 
     public function getCategories() {
+        if (!$this->conn) return [];
         try {
             $query = "SELECT * FROM categories ORDER BY name ASC";
             $result = $this->conn->query($query);
+            if (!$result) return [];
             return $result->fetch_all(MYSQLI_ASSOC);
         } catch (Exception $e) {
             error_log('Get Categories Error: ' . $e->getMessage());
@@ -150,6 +146,7 @@ class Course {
     }
 
     public function createCourse($data) {
+        if (!$this->conn) return ['success' => false, 'message' => 'DB error'];
         try {
             $query = "INSERT INTO {$this->table}
                      (title, description, category_id, instructor_id, duration_hours,
@@ -157,6 +154,7 @@ class Course {
                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $stmt = $this->conn->prepare($query);
+            if (!$stmt) return ['success' => false, 'message' => 'Prepare failed'];
             $stmt->bind_param(
                 'ssiiiissiis',
                 $data['title'],
@@ -185,6 +183,7 @@ class Course {
     }
 
     public function updateCourse($course_id, $data) {
+        if (!$this->conn) return ['success' => false, 'message' => 'DB error'];
         try {
             $query = "UPDATE {$this->table} SET
                      title = ?, description = ?, category_id = ?, duration_hours = ?,
@@ -193,6 +192,7 @@ class Course {
                      WHERE course_id = ?";
 
             $stmt = $this->conn->prepare($query);
+            if (!$stmt) return ['success' => false, 'message' => 'Prepare failed'];
             $stmt->bind_param(
                 'ssiiissiisii',
                 $data['title'],
