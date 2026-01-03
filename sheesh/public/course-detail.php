@@ -7,7 +7,8 @@ require_once __DIR__ . '/../classes/Enrollment.php';
 
 $course_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($course_id === 0) {
-    redirect('/courses.php');
+    header('Location: courses.php');
+    exit;
 }
 
 $db = new Database();
@@ -18,12 +19,13 @@ $enrollment_obj = new Enrollment($conn);
 $course = $course_obj->getCourseById($course_id);
 
 if (!$course) {
-    redirect('/courses.php');
+    header('Location: courses.php');
+    exit;
 }
 
-$page_title = htmlspecialchars($course['title']) . ' - SkillPro Institute';
+$page_title = htmlspecialchars($course['title']) . ' - SKILLPRO';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isLoggedIn()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && function_exists('isLoggedIn') && isLoggedIn()) {
     if (!isset($_POST['csrf_token']) || !validateCSRFToken($_POST['csrf_token'])) {
         $error = 'Security token validation failed';
     } else if ($_SESSION['role'] !== 'student') {
@@ -42,66 +44,52 @@ include __DIR__ . '/../views/header.php';
 ?>
 
 <div class="container py-5">
-    <div class="row">
+    <div class="row g-5">
         <div class="col-lg-8">
-            <h1 class="mb-4"><?php echo htmlspecialchars($course['title']); ?></h1>
+            <div class="mb-4">
+                <span class="badge mb-3"><?php echo htmlspecialchars($course['category_name']); ?></span>
+                <h1 class="display-5 fw-bold mb-4"><?php echo htmlspecialchars($course['title']); ?></h1>
+                <p class="lead text-muted"><?php echo nl2br(htmlspecialchars($course['description'])); ?></p>
+            </div>
 
-            <div class="card shadow-sm mb-4">
-                <div class="card-body">
-                    <div class="row mb-4">
-                        <div class="col-md-6">
-                            <p><strong>Category:</strong> <?php echo htmlspecialchars($course['category_name']); ?></p>
-                            <p><strong>Duration:</strong> <?php echo getDurationLabel($course['duration_hours']); ?></p>
-                            <p><strong>Location Type:</strong> <?php echo ucfirst(str_replace('-', ' ', $course['location_type'])); ?></p>
-                        </div>
-                        <div class="col-md-6">
-                            <p><strong>Capacity:</strong> <?php echo $course['capacity']; ?> students</p>
-                            <p><strong>Fee:</strong> <span class="text-success h5"><?php echo formatPrice($course['fee']); ?></span></p>
-                            <p><strong>Status:</strong> <span class="badge bg-success">Published</span></p>
-                        </div>
+            <div class="row g-4 mt-4">
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-3 h-100">
+                        <small class="text-muted d-block mb-1">Duration</small>
+                        <span class="fw-bold"><?php echo getDurationLabel($course['duration_hours']); ?></span>
                     </div>
-
-                    <hr>
-
-                    <h5 class="mt-4">Course Description</h5>
-                    <p><?php echo nl2br(htmlspecialchars($course['description'])); ?></p>
-
-                    <?php if (!empty($course['prerequisites'])): ?>
-                        <h5 class="mt-4">Prerequisites</h5>
-                        <p><?php echo nl2br(htmlspecialchars($course['prerequisites'])); ?></p>
-                    <?php endif; ?>
-
-                    <?php if (!empty($course['location'])): ?>
-                        <h5 class="mt-4">Location</h5>
-                        <p><?php echo htmlspecialchars($course['location']); ?></p>
-                    <?php endif; ?>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-3 h-100">
+                        <small class="text-muted d-block mb-1">Location</small>
+                        <span class="fw-bold"><?php echo ucfirst(str_replace('-', ' ', $course['location_type'])); ?></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="p-4 bg-light rounded-3 h-100">
+                        <small class="text-muted d-block mb-1">Capacity</small>
+                        <span class="fw-bold"><?php echo $course['capacity']; ?> Students</span>
+                    </div>
                 </div>
             </div>
 
+            <?php if (!empty($course['prerequisites'])): ?>
+                <div class="mt-5">
+                    <h4 class="fw-bold mb-3">Prerequisites</h4>
+                    <p class="text-muted"><?php echo nl2br(htmlspecialchars($course['prerequisites'])); ?></p>
+                </div>
+            <?php endif; ?>
+
             <?php if (!empty($course['instructor_name'])): ?>
-                <div class="card shadow-sm">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Instructor</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3 text-center">
-                                <div class="avatar bg-light rounded-circle p-4 d-inline-block">
-                                    <i class="fas fa-user fa-3x text-primary"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-9">
-                                <h5><?php echo htmlspecialchars($course['instructor_name']); ?></h5>
-                                <?php if (!empty($course['credentials'])): ?>
-                                    <p><strong>Credentials:</strong> <?php echo htmlspecialchars($course['credentials']); ?></p>
-                                <?php endif; ?>
-                                <?php if (!empty($course['expertise'])): ?>
-                                    <p><strong>Expertise:</strong> <?php echo htmlspecialchars($course['expertise']); ?></p>
-                                <?php endif; ?>
-                                <?php if (!empty($course['bio'])): ?>
-                                    <p><?php echo htmlspecialchars($course['bio']); ?></p>
-                                <?php endif; ?>
-                            </div>
+                <div class="mt-5 pt-5 border-top">
+                    <h4 class="fw-bold mb-4">Your Instructor</h4>
+                    <div class="d-flex align-items-center gap-4">
+                        <div style="width: 80px; height: 80px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-user text-muted fa-2x"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-1"><?php echo htmlspecialchars($course['instructor_name']); ?></h5>
+                            <p class="text-muted small mb-0"><?php echo htmlspecialchars($course['expertise'] ?? 'Expert Instructor'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -109,50 +97,37 @@ include __DIR__ . '/../views/header.php';
         </div>
 
         <div class="col-lg-4">
-            <div class="card shadow-sm sticky-top" style="top: 100px;">
-                <div class="card-body">
-                    <h3 class="text-success mb-4"><?php echo formatPrice($course['fee']); ?></h3>
+            <div class="card sticky-top shadow-sm" style="top: 100px;">
+                <h3 class="fw-bold mb-4"><?php echo formatPrice($course['fee']); ?></h3>
+                
+                <?php if (isset($success)): ?>
+                    <div class="alert alert-success"><?php echo htmlspecialchars($success); ?></div>
+                <?php endif; ?>
 
-                    <?php if (isset($success)): ?>
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            <?php echo htmlspecialchars($success); ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    <?php endif; ?>
+                <?php if (isset($error)): ?>
+                    <div class="alert alert-danger"><?php echo htmlspecialchars($error); ?></div>
+                <?php endif; ?>
 
-                    <?php if (isset($error)): ?>
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <?php echo htmlspecialchars($error); ?>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                        </div>
-                    <?php endif; ?>
-
-                    <?php if (isLoggedIn() && $_SESSION['role'] === 'student'): ?>
+                <?php if (function_exists('isLoggedIn') && isLoggedIn()): ?>
+                    <?php if ($_SESSION['role'] === 'student'): ?>
                         <form method="POST">
                             <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
-                            <button type="submit" class="btn btn-primary btn-lg w-100">Enroll Now</button>
+                            <button type="submit" class="btn btn-dark btn-lg w-100">Enroll Now</button>
                         </form>
-                    <?php elseif (isLoggedIn()): ?>
-                        <div class="alert alert-info">
-                            Only students can enroll in courses.
-                        </div>
                     <?php else: ?>
-                        <a href="/login.php" class="btn btn-primary btn-lg w-100 mb-2">Login to Enroll</a>
-                        <p class="text-center text-muted">
-                            Don't have an account? <a href="/register.php">Register here</a>
-                        </p>
+                        <div class="alert alert-info small mb-0">Only students can enroll.</div>
                     <?php endif; ?>
+                <?php else: ?>
+                    <a href="login.php" class="btn btn-dark btn-lg w-100 mb-3">Login to Enroll</a>
+                    <p class="text-center small text-muted mb-0">New here? <a href="register.php" class="text-dark fw-bold">Create account</a></p>
+                <?php endif; ?>
 
-                    <hr class="my-4">
-
-                    <h6>What You'll Learn</h6>
-                    <ul class="list-unstyled">
-                        <li><i class="fas fa-check text-success"></i> Expert instruction</li>
-                        <li><i class="fas fa-check text-success"></i> Hands-on projects</li>
-                        <li><i class="fas fa-check text-success"></i> Certificate of completion</li>
-                        <li><i class="fas fa-check text-success"></i> Career support</li>
-                    </ul>
-                </div>
+                <hr class="my-4">
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="fas fa-check me-2"></i> Lifetime access</li>
+                    <li class="mb-2"><i class="fas fa-check me-2"></i> Certificate of completion</li>
+                    <li><i class="fas fa-check me-2"></i> 24/7 Support</li>
+                </ul>
             </div>
         </div>
     </div>
