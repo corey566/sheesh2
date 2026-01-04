@@ -13,10 +13,16 @@ $page_title = 'Course Management';
 $action = $_GET['action'] ?? 'list';
 $message = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
-    $stmt = $conn->prepare("INSERT INTO courses (title, description, fee, category_id, status) VALUES (?, ?, ?, ?, 'published')");
-    $stmt->bind_param('ssdi', $_POST['title'], $_POST['description'], $_POST['fee'], $_POST['category_id']);
-    if ($stmt->execute()) { $message = 'Course added successfully!'; $action = 'list'; }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($action === 'add') {
+        $stmt = $conn->prepare("INSERT INTO courses (title, description, fee, category_id, status) VALUES (?, ?, ?, ?, 'published')");
+        $stmt->bind_param('ssdi', $_POST['title'], $_POST['description'], $_POST['fee'], $_POST['category_id']);
+        if ($stmt->execute()) { $message = 'Course added successfully!'; $action = 'list'; }
+    } elseif ($action === 'edit') {
+        $stmt = $conn->prepare("UPDATE courses SET title = ?, description = ?, fee = ?, category_id = ?, status = ? WHERE course_id = ?");
+        $stmt->bind_param('ssdisi', $_POST['title'], $_POST['description'], $_POST['fee'], $_POST['category_id'], $_POST['status'], $_POST['course_id']);
+        if ($stmt->execute()) { $message = 'Course updated successfully!'; $action = 'list'; }
+    }
 }
 
 if (isset($_GET['delete'])) {
@@ -61,6 +67,7 @@ include __DIR__ . '/../views/dashboard-header.php';
                         <td><?php echo formatPrice($row['fee']); ?></td>
                         <td><span class="badge bg-success px-3 py-2"><?php echo ucfirst($row['status']); ?></span></td>
                         <td class="text-end pe-4">
+                            <a href="?action=edit&id=<?php echo $row['course_id']; ?>" class="text-dark me-3"><i class="fas fa-edit"></i></a>
                             <a href="?delete=<?php echo $row['course_id']; ?>" class="text-danger" onclick="return confirm('Delete course?')"><i class="fas fa-trash"></i></a>
                         </td>
                     </tr>
@@ -69,23 +76,33 @@ include __DIR__ . '/../views/dashboard-header.php';
             </table>
         </div>
     </div>
-<?php elseif ($action === 'add'): ?>
+<?php elseif ($action === 'add' || $action === 'edit'): 
+    $course = ['title' => '', 'description' => '', 'fee' => '', 'category_id' => '', 'status' => 'published', 'course_id' => ''];
+    if ($action === 'edit') {
+        $id = (int)$_GET['id'];
+        $res = $conn->query("SELECT * FROM courses WHERE course_id = $id");
+        $course = $res->fetch_assoc();
+    }
+?>
     <div class="col-md-8 col-lg-6">
         <div class="bento-card">
-            <h4 class="fw-bold mb-4">Create Course</h4>
+            <h4 class="fw-bold mb-4"><?php echo $action === 'edit' ? 'Edit' : 'Create'; ?> Course</h4>
             <form method="POST">
+                <?php if ($action === 'edit'): ?>
+                    <input type="hidden" name="course_id" value="<?php echo $course['course_id']; ?>">
+                <?php endif; ?>
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Course Title</label>
-                    <input type="text" name="title" class="form-control" placeholder="e.g. Advanced UI Design" required>
+                    <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($course['title']); ?>" required>
                 </div>
                 <div class="mb-3">
                     <label class="form-label small fw-bold">Description</label>
-                    <textarea name="description" class="form-control" rows="5" placeholder="Course outline..."></textarea>
+                    <textarea name="description" class="form-control" rows="5" required><?php echo htmlspecialchars($course['description']); ?></textarea>
                 </div>
                 <div class="row g-3 mb-4">
                     <div class="col-6">
                         <label class="form-label small fw-bold">Fee ($)</label>
-                        <input type="number" name="fee" class="form-control" placeholder="0.00" step="0.01" required>
+                        <input type="number" name="fee" class="form-control" step="0.01" value="<?php echo $course['fee']; ?>" required>
                     </div>
                     <div class="col-6">
                         <label class="form-label small fw-bold">Category</label>
@@ -93,13 +110,25 @@ include __DIR__ . '/../views/dashboard-header.php';
                             <?php 
                             $cats = $conn->query("SELECT * FROM categories ORDER BY name");
                             while($c = $cats->fetch_assoc()): ?>
-                                <option value="<?php echo $c['category_id']; ?>"><?php echo htmlspecialchars($c['name']); ?></option>
+                                <option value="<?php echo $c['category_id']; ?>" <?php echo $c['category_id'] == $course['category_id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($c['name']); ?>
+                                </option>
                             <?php endwhile; ?>
                         </select>
                     </div>
                 </div>
+                <?php if ($action === 'edit'): ?>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="published" <?php echo $course['status'] == 'published' ? 'selected' : ''; ?>>Published</option>
+                        <option value="draft" <?php echo $course['status'] == 'draft' ? 'selected' : ''; ?>>Draft</option>
+                        <option value="closed" <?php echo $course['status'] == 'closed' ? 'selected' : ''; ?>>Closed</option>
+                    </select>
+                </div>
+                <?php endif; ?>
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-dark px-4">Publish Course</button>
+                    <button type="submit" class="btn btn-dark px-4"><?php echo $action === 'edit' ? 'Update' : 'Publish'; ?></button>
                     <a href="admin-courses.php" class="btn btn-outline-dark px-4">Cancel</a>
                 </div>
             </form>
