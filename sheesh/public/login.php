@@ -33,7 +33,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['user_id'] = $result['user_id'];
                     $_SESSION['username'] = $result['username'];
                     $_SESSION['role'] = $result['role'];
-                    header('Location: ' . $result['role'] . '-dashboard.php');
+                    
+                    // Route to correct dashboard
+                    $target = $result['role'] . '-dashboard.php';
+                    header("Location: $target");
                     exit;
                 } else {
                     $error = $result['message'];
