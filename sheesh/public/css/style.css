@@ -92,43 +92,117 @@ body {
     transform: translateY(-4px);
 }
 
-.badge {
-    background: #f0f0f0;
-    color: #000;
-    padding: 8px 16px;
-    border-radius: 100px;
-    font-weight: 600;
-    text-transform: uppercase;
-    font-size: 0.65rem;
-    letter-spacing: 0.05em;
-    border: 1px solid rgba(0,0,0,0.05);
+:root {
+    --primary: #000;
+    --secondary: #fff;
+    --accent: #f0f0f0;
+    --text-muted: #666;
+    --border-radius: 24px;
+    --card-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    --hover-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.hover-card:hover {
-    border-color: #000;
-    transform: translateY(-8px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--primary);
+    background-color: #fcfcfc;
+    overflow-x: hidden;
+}
+
+.bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: minmax(180px, auto);
+    gap: 24px;
+    margin: 40px 0;
+}
+
+.bento-card {
+    background: var(--secondary);
+    border: 1px solid rgba(0,0,0,0.05);
+    border-radius: var(--border-radius);
+    padding: 32px;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.bento-card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: var(--hover-shadow);
+    border-color: var(--primary);
+}
+
+.bento-card.dark {
+    background: var(--primary);
+    color: var(--secondary);
+}
+
+.bento-card.tall { grid-row: span 2; }
+.bento-card.wide { grid-column: span 2; }
+.bento-card.large { grid-column: span 2; grid-row: span 2; }
+
+/* Dashboard Sidebar Specifics */
+.sidebar {
+    background: #000;
+    border-radius: 0 32px 32px 0;
+    margin: 16px;
+    height: calc(100vh - 32px) !important;
+    box-shadow: 10px 0 30px rgba(0,0,0,0.05);
+}
+
+.nav-sidebar a {
+    border-radius: 16px;
+    margin: 4px 0;
+    padding: 12px 20px;
+    font-size: 0.95rem;
+}
+
+.nav-sidebar a.active {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: 0 4px 12px rgba(255,255,255,0.1);
+}
+
+/* UI Elements */
+.badge {
+    padding: 10px 20px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border-radius: 100px;
+    font-size: 0.7rem;
 }
 
 .btn-dark {
-    background: #000;
-    color: #fff;
-    padding: 0.8rem 2rem;
-    border-radius: 10px;
+    border-radius: 16px;
+    padding: 14px 28px;
     font-weight: 600;
-    border: none;
-    transition: all 0.2s ease;
+    letter-spacing: -0.01em;
+    transition: var(--transition);
 }
 
-.btn-dark:hover {
-    background: #333;
-    transform: scale(1.02);
+.progress {
+    height: 12px;
+    background: var(--accent);
+    border-radius: 100px;
+    overflow: hidden;
 }
 
-.card {
-    border: 1px solid var(--border-color);
-    border-radius: 24px;
-    padding: 32px;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    background: #fff;
+.progress-bar {
+    border-radius: 100px;
+    background: var(--primary);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.bento-card {
+    animation: fadeIn 0.6s ease-out forwards;
 }
