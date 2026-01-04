@@ -45,30 +45,32 @@ include __DIR__ . '/../views/dashboard-header.php';
         <div class="alert alert-success mb-4"><?php echo $message; ?></div>
     <?php endif; ?>
 
-    <div class="bento-card p-0">
+    <div class="bento-card p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table mb-0 align-middle">
                 <thead class="bg-light">
                     <tr>
-                        <th class="ps-4">Title</th>
-                        <th>Category</th>
-                        <th>Fee</th>
-                        <th>Status</th>
-                        <th class="text-end pe-4">Actions</th>
+                        <th class="ps-4 py-3">Title</th>
+                        <th class="py-3">Category</th>
+                        <th class="py-3">Fee</th>
+                        <th class="py-3">Status</th>
+                        <th class="text-end pe-4 py-3">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="border-top-0">
                     <?php 
                     $res = $conn->query("SELECT c.*, cat.name as category_name FROM courses c LEFT JOIN categories cat ON c.category_id = cat.category_id ORDER BY c.created_at DESC");
                     while($row = $res->fetch_assoc()): ?>
-                    <tr>
-                        <td class="ps-4 fw-bold"><?php echo htmlspecialchars($row['title']); ?></td>
-                        <td><span class="badge bg-light text-dark px-3 py-2"><?php echo htmlspecialchars($row['category_name'] ?? 'N/A'); ?></span></td>
-                        <td><?php echo formatPrice($row['fee']); ?></td>
-                        <td><span class="badge bg-success px-3 py-2"><?php echo ucfirst($row['status']); ?></span></td>
-                        <td class="text-end pe-4">
-                            <a href="?action=edit&id=<?php echo $row['course_id']; ?>" class="text-dark me-3"><i class="fas fa-edit"></i></a>
-                            <a href="?delete=<?php echo $row['course_id']; ?>" class="text-danger" onclick="return confirm('Delete course?')"><i class="fas fa-trash"></i></a>
+                    <tr class="border-bottom">
+                        <td class="ps-4 py-3 fw-bold"><?php echo htmlspecialchars($row['title']); ?></td>
+                        <td class="py-3"><span class="badge bg-light text-dark px-3 py-2"><?php echo htmlspecialchars($row['category_name'] ?? 'Uncategorized'); ?></span></td>
+                        <td class="py-3 fw-medium"><?php echo formatPrice($row['fee']); ?></td>
+                        <td class="py-3"><span class="badge <?php echo $row['status'] == 'published' ? 'bg-success text-white' : 'bg-warning text-dark'; ?> px-3 py-2"><?php echo ucfirst($row['status']); ?></span></td>
+                        <td class="text-end pe-4 py-3">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="?action=edit&id=<?php echo $row['course_id']; ?>" class="btn btn-sm btn-outline-dark border-0"><i class="fas fa-edit"></i></a>
+                                <a href="?delete=<?php echo $row['course_id']; ?>" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('Delete course?')"><i class="fas fa-trash"></i></a>
+                            </div>
                         </td>
                     </tr>
                     <?php endwhile; ?>
