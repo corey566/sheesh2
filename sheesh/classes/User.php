@@ -30,8 +30,8 @@ class User {
             $verification_token = bin2hex(random_bytes(32));
 
             $query = "INSERT INTO {$this->table}
-                     (username, email, password_hash, role, verification_token, status)
-                     VALUES (?, ?, ?, ?, ?, 'active')";
+                     (username, email, password, role, status)
+                     VALUES (?, ?, ?, ?, 'active')";
 
             $stmt = $this->conn->prepare($query);
 
@@ -39,7 +39,7 @@ class User {
                 return ['success' => false, 'message' => 'Database error'];
             }
 
-            $stmt->bind_param('sssss', $username, $email, $password_hash, $role, $verification_token);
+            $stmt->bind_param('ssss', $username, $email, $password_hash, $role);
 
             if ($stmt->execute()) {
                 return [
@@ -75,7 +75,7 @@ class User {
 
             $user = $result->fetch_assoc();
 
-            if (!password_verify($password, $user['password_hash'])) {
+            if (!password_verify($password, $user['password'])) {
                 return ['success' => false, 'message' => 'Invalid email or password'];
             }
 
@@ -159,7 +159,7 @@ class User {
             $password_hash = password_hash($new_password, PASSWORD_BCRYPT, ['cost' => 10]);
 
             $update_query = "UPDATE {$this->table}
-                           SET password_hash = ?, reset_token = NULL, reset_token_expiry = NULL
+                           SET password = ?, reset_token = NULL, reset_token_expiry = NULL
                            WHERE user_id = ?";
             $update_stmt = $this->conn->prepare($update_query);
             $update_stmt->bind_param('si', $password_hash, $user['user_id']);
