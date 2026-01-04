@@ -47,23 +47,23 @@ include __DIR__ . '/../views/dashboard-header.php';
         <div class="alert alert-success mb-4"><?php echo $message; ?></div>
     <?php endif; ?>
 
-    <div class="bento-card p-0">
+    <div class="bento-card p-0 overflow-hidden">
         <div class="table-responsive">
             <table class="table mb-0 align-middle">
                 <thead class="bg-light">
                     <tr>
-                        <th class="ps-4">User</th>
-                        <th>Role</th>
-                        <th>Joined</th>
-                        <th class="text-end pe-4">Actions</th>
+                        <th class="ps-4 py-3">User</th>
+                        <th class="py-3">Role</th>
+                        <th class="py-3">Joined</th>
+                        <th class="text-end pe-4 py-3">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="border-top-0">
                     <?php 
                     $res = $conn->query("SELECT * FROM users ORDER BY created_at DESC");
                     while($row = $res->fetch_assoc()): ?>
-                    <tr>
-                        <td class="ps-4">
+                    <tr class="border-bottom">
+                        <td class="ps-4 py-3">
                             <div class="d-flex align-items-center gap-3">
                                 <div style="width: 32px; height: 32px; background: #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
                                     <i class="fas fa-user text-muted small"></i>
@@ -74,10 +74,12 @@ include __DIR__ . '/../views/dashboard-header.php';
                                 </div>
                             </div>
                         </td>
-                        <td><span class="badge bg-light text-dark px-3 py-2"><?php echo ucfirst($row['role']); ?></span></td>
+                        <td class="py-3"><span class="badge bg-light text-dark px-3 py-2"><?php echo ucfirst($row['role']); ?></span></td>
                         <td class="small text-muted"><?php echo date('M Y', strtotime($row['created_at'])); ?></td>
-                        <td class="text-end pe-4">
-                            <a href="?delete=<?php echo $row['user_id']; ?>" class="text-danger ms-2" onclick="return confirm('Delete this user?')"><i class="fas fa-trash"></i></a>
+                        <td class="text-end pe-4 py-3">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="?delete=<?php echo $row['user_id']; ?>" class="btn btn-sm btn-outline-danger border-0" onclick="return confirm('Delete this user?')"><i class="fas fa-trash"></i></a>
+                            </div>
                         </td>
                     </tr>
                     <?php endwhile; ?>

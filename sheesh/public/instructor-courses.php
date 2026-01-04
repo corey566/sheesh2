@@ -51,22 +51,25 @@ include __DIR__ . '/../views/dashboard-header.php';
             <div class="bento-card text-center py-5">
                 <i class="fas fa-book-open fa-3x text-muted mb-3 opacity-25"></i>
                 <p class="text-muted">You haven't created any courses yet.</p>
+                <a href="?action=add" class="btn btn-dark mt-3">Create First Course</a>
             </div>
         </div>
     <?php else: foreach ($courses as $c): ?>
         <div class="col-md-6">
-            <div class="bento-card h-100">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <span class="badge bg-light text-dark"><?php echo htmlspecialchars($c['category_name']); ?></span>
-                    <span class="small fw-bold <?php echo $c['status'] == 'published' ? 'text-success' : 'text-warning'; ?>">
+            <div class="bento-card h-100 hover-card">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <span class="badge bg-light text-dark"><?php echo htmlspecialchars($c['category_name'] ?? 'Uncategorized'); ?></span>
+                    <span class="badge <?php echo $c['status'] == 'published' ? 'bg-success text-white' : 'bg-warning text-dark'; ?>">
                         <?php echo ucfirst($c['status']); ?>
                     </span>
                 </div>
-                <h4 class="fw-bold mb-3"><?php echo htmlspecialchars($c['title']); ?></h4>
-                <p class="text-muted small mb-4"><?php echo substr(htmlspecialchars($c['description']), 0, 100); ?>...</p>
-                <div class="d-flex gap-2">
-                    <a href="instructor-content.php?course_id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-dark px-3">Manage Content</a>
-                    <a href="course-detail.php?id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-outline-dark px-3">Preview</a>
+                <div>
+                    <h4 class="fw-bold mb-3"><?php echo htmlspecialchars($c['title']); ?></h4>
+                    <p class="text-muted small mb-4 opacity-75"><?php echo substr(htmlspecialchars($c['description']), 0, 120); ?>...</p>
+                </div>
+                <div class="d-flex gap-2 pt-3 border-top mt-auto">
+                    <a href="instructor-content.php?course_id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-dark flex-grow-1">Manage Content</a>
+                    <a href="course-detail.php?id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-outline-dark px-3"><i class="fas fa-eye"></i></a>
                 </div>
             </div>
         </div>
