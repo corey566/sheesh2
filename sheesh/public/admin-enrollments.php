@@ -47,25 +47,29 @@ include __DIR__ . '/../views/dashboard-header.php';
             <tbody>
                 <?php 
                 $res = $conn->query("SELECT e.*, u.username, c.title FROM enrollments e JOIN users u ON e.user_id = u.user_id JOIN courses c ON e.course_id = c.course_id ORDER BY e.enrollment_date DESC");
-                while($row = $res->fetch_assoc()): ?>
-                <tr>
-                    <td class="ps-4">#<?php echo $row['enrollment_id']; ?></td>
-                    <td class="fw-bold"><?php echo htmlspecialchars($row['username']); ?></td>
-                    <td><?php echo htmlspecialchars($row['title']); ?></td>
-                    <td class="small text-muted"><?php echo date('M d, Y', strtotime($row['enrollment_date'])); ?></td>
-                    <td>
-                        <span class="badge <?php echo $row['status'] == 'active' ? 'bg-success' : 'bg-warning text-dark'; ?> px-3 py-2">
-                            <?php echo ucfirst($row['status']); ?>
-                        </span>
-                    </td>
-                    <td class="text-end pe-4">
-                        <?php if ($row['status'] == 'pending'): ?>
-                            <a href="?approve=<?php echo $row['enrollment_id']; ?>" class="btn btn-sm btn-dark me-2">Approve</a>
-                        <?php endif; ?>
-                        <a href="?delete=<?php echo $row['enrollment_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
-                    </td>
-                </tr>
-                <?php endwhile; ?>
+                if ($res):
+                    while($row = $res->fetch_assoc()): ?>
+                    <tr>
+                        <td class="ps-4">#<?php echo $row['enrollment_id']; ?></td>
+                        <td class="fw-bold"><?php echo htmlspecialchars($row['username']); ?></td>
+                        <td><?php echo htmlspecialchars($row['title']); ?></td>
+                        <td class="small text-muted"><?php echo date('M d, Y', strtotime($row['enrollment_date'])); ?></td>
+                        <td>
+                            <span class="badge <?php echo $row['status'] == 'active' ? 'bg-success' : 'bg-warning text-dark'; ?> px-3 py-2">
+                                <?php echo ucfirst($row['status']); ?>
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <?php if ($row['status'] == 'pending'): ?>
+                                <a href="?approve=<?php echo $row['enrollment_id']; ?>" class="btn btn-sm btn-dark me-2">Approve</a>
+                            <?php endif; ?>
+                            <a href="?delete=<?php echo $row['enrollment_id']; ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure?')"><i class="fas fa-trash"></i></a>
+                        </td>
+                    </tr>
+                    <?php endwhile; 
+                else:
+                    echo "<tr><td colspan='6' class='text-center py-4'>Error loading enrollments: " . $conn->error . "</td></tr>";
+                endif; ?>
             </tbody>
         </table>
     </div>

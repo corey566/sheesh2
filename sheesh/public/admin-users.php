@@ -16,14 +16,18 @@ $message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'add') {
     $hashed = password_hash($_POST['password'], PASSWORD_DEFAULT);
     $stmt = $conn->prepare("INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)");
-    $stmt->bind_param('ssss', $_POST['username'], $_POST['email'], $hashed, $_POST['role']);
-    if ($stmt->execute()) { 
-        if ($_POST['role'] === 'instructor') {
-            $user_id = $conn->insert_id;
-            $conn->query("INSERT INTO instructors (user_id) VALUES ($user_id)");
+    if ($stmt) {
+        $stmt->bind_param('ssss', $_POST['username'], $_POST['email'], $hashed, $_POST['role']);
+        if ($stmt->execute()) { 
+            if ($_POST['role'] === 'instructor') {
+                $user_id = $conn->insert_id;
+                $conn->query("INSERT INTO instructors (user_id) VALUES ($user_id)");
+            }
+            $message = 'User added successfully!'; 
+            $action = 'list'; 
         }
-        $message = 'User added successfully!'; 
-        $action = 'list'; 
+    } else {
+        $message = "Error preparing statement: " . $conn->error;
     }
 }
 
