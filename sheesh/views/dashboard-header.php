@@ -116,19 +116,21 @@
             if ($role === 'admin'): ?>
                 <!-- Administrator Navigation -->
                 <li><a href="admin-dashboard.php" class="<?php echo $current_page == 'admin-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-th-large"></i> Overview</a></li>
-                <li><a href="admin-courses.php" class="<?php echo $current_page == 'admin-courses.php' ? 'active' : ''; ?>"><i class="fas fa-book"></i> Courses</a></li>
+                <li><a href="admin-courses.php" class="<?php echo ($current_page == 'admin-courses.php') ? 'active' : ''; ?>"><i class="fas fa-book"></i> Courses</a></li>
                 <li><a href="admin-users.php" class="<?php echo $current_page == 'admin-users.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> Users</a></li>
                 <li><a href="admin-enrollments.php" class="<?php echo $current_page == 'admin-enrollments.php' ? 'active' : ''; ?>"><i class="fas fa-user-graduate"></i> Enrollments</a></li>
+                <li><a href="admin-settings.php" class="<?php echo $current_page == 'admin-settings.php' ? 'active' : ''; ?>"><i class="fas fa-cog"></i> Settings</a></li>
                 <li><a href="admin-reports.php" class="<?php echo $current_page == 'admin-reports.php' ? 'active' : ''; ?>"><i class="fas fa-chart-pie"></i> Reports</a></li>
             <?php elseif ($role === 'instructor'): ?>
                 <!-- Instructor Navigation -->
                 <li><a href="instructor-dashboard.php" class="<?php echo $current_page == 'instructor-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-desktop"></i> Dashboard</a></li>
-                <li><a href="instructor-courses.php" class="<?php echo $current_page == 'instructor-courses.php' ? 'active' : ''; ?>"><i class="fas fa-plus-circle"></i> My Courses</a></li>
+                <li><a href="instructor-courses.php" class="<?php echo ($current_page == 'instructor-courses.php' || $current_page == 'instructor-content.php') ? 'active' : ''; ?>"><i class="fas fa-plus-circle"></i> My Courses</a></li>
+                <li><a href="instructor-assignments.php" class="<?php echo $current_page == 'instructor-assignments.php' ? 'active' : ''; ?>"><i class="fas fa-tasks"></i> Assignments</a></li>
                 <li><a href="instructor-students.php" class="<?php echo $current_page == 'instructor-students.php' ? 'active' : ''; ?>"><i class="fas fa-users"></i> My Students</a></li>
             <?php else: ?>
                 <!-- Student Navigation -->
-                <li><a href="student-dashboard.php" class="<?php echo $current_page == 'student-dashboard.php' ? 'active' : ''; ?>"><i class="fas fa-columns"></i> Dashboard</a></li>
-                <li><a href="courses.php"><i class="fas fa-search"></i> Find Courses</a></li>
+                <li><a href="student-dashboard.php" class="<?php echo ($current_page == 'student-dashboard.php' || $current_page == 'student-course-view.php') ? 'active' : ''; ?>"><i class="fas fa-columns"></i> Dashboard</a></li>
+                <li><a href="courses.php" class="<?php echo $current_page == 'courses.php' ? 'active' : ''; ?>"><i class="fas fa-search"></i> Find Courses</a></li>
                 <li><a href="student-progress.php" class="<?php echo $current_page == 'student-progress.php' ? 'active' : ''; ?>"><i class="fas fa-chart-line"></i> My Progress</a></li>
             <?php endif; ?>
             <li class="mt-5"><hr style="border-color: rgba(255,255,255,0.1)"></li>
