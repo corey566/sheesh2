@@ -65,8 +65,8 @@ include __DIR__ . '/../views/dashboard-header.php';
                 <h4 class="fw-bold mb-3"><?php echo htmlspecialchars($c['title']); ?></h4>
                 <p class="text-muted small mb-4"><?php echo substr(htmlspecialchars($c['description']), 0, 100); ?>...</p>
                 <div class="d-flex gap-2">
+                    <a href="instructor-content.php?course_id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-dark px-3">Manage Content</a>
                     <a href="course-detail.php?id=<?php echo $c['course_id']; ?>" class="btn btn-sm btn-outline-dark px-3">Preview</a>
-                    <a href="#" class="btn btn-sm btn-dark px-3">Edit Content</a>
                 </div>
             </div>
         </div>
